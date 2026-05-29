@@ -32,3 +32,33 @@
 - **Mejora:** Personalización absoluta de la experiencia de usuario. En lugar de mostrar productos estáticos o los más vendidos globales, la interfaz se adapta al interés del usuario en tiempo real.
 - **Sin IA:** La plataforma mostraría los mismos productos genéricos a todo el mundo, o dependería de reglas manuales y rígidas introducidas por los administradores (ej: "si compra móvil, sugerir siempre la funda X"), requiriendo un mantenimiento humano insostenible para miles de productos.
 - **Rentabilidad:** Incremento medible de entre el 15% y el 25% en el valor medio del carrito (AOV - *Average Order Value*) gracias al Cross-selling efectivo, junto con un aumento de la retención de usuarios debido a una navegación más fluida y relevante.
+
+## 6) Diagrama
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Usuario as Usuario (Frontend)
+    participant API as Backend (API Gateway)
+    participant DB as Base de Datos (SQL/NoSQL)
+    participant IA as Microservicio IA (Python)
+
+    Usuario->>API: Navega y añade producto al carrito
+    API->>DB: Registra evento en logs de interacción
+    API->>IA: Petición HTTP POST /predict (User_ID + Cart_State)
+    Note over IA: El modelo procesa la matriz<br/>de clústeres y reglas
+    IA-->>API: Retorna JSON { recommended_ids: [102, 405, 889] }
+    API->>DB: Consulta detalles (nombre, precio, stock) de las IDs
+    DB-->>API: Datos del producto
+    API-->>Usuario: Envía respuesta con catálogo + recomendaciones
+    Note over Usuario: El componente React/Flutter<br/>renderiza el carrusel dinámico
+7) Riesgos y mitigación
+Riesgo 1: Problema de arranque en frío (Cold Start). Cuando entra un usuario nuevo a la web o se añade un producto completamente nuevo al catálogo, el modelo de minería de datos no tiene logs ni interacciones previas para poder calcular similitudes o clústeres, lo que puede provocar recomendaciones vacías o errores en la interfaz.
+
+Mitigación 1: Implementar un sistema de respaldo o fallback híbrido. Si el usuario es nuevo, el backend detecta la falta de datos y consume un endpoint secundario basado en reglas heurísticas simples (mostrar los productos más populares de la región o los artículos en oferta general) hasta que el usuario realice al menos 3 clics.
+
+Riesgo 2: Degradación del rendimiento del backend (Latencia). Si el microservicio de IA tarda demasiado tiempo en procesar los algoritmos de minería de datos o realizar la inferencia, retrasará la carga de la página web del e-commerce, perjudicando la experiencia de usuario y el SEO.
+
+Mitigación 2: Implementar una capa de almacenamiento en caché en memoria ram (Redis) entre el backend y el servicio de IA. Las predicciones de clústeres y afinidades se cachean con un tiempo de expiración (TTL) de 2 horas. Además, las llamadas a la IA desde el frontend se realizan de manera no bloqueante (asíncrona), permitiendo que la web cargue primero el contenido principal y luego el carrusel de IA.
+
+8) Fuente
+Enlace: Documentación oficial y guía de arquitectura de Amazon Web Services (AWS) sobre patrones de diseño de sistemas de recomendación basados en minería de datos y Machine Learning: https://aws.amazon.com/es/blogs/aws-spanish/como-crear-un-modelo-de-recomendacion-basado-en-machine-learning/
