@@ -57,3 +57,15 @@ graph TD
     end
 
     I --> K[Resolución por el Técnico Especialista]
+
+6) Riesgos y mitigación
+Riesgo 1: Alucinaciones o falsos negativos en incidencias críticas. Que el modelo NLP no interprete bien la ironía o el lenguaje de un usuario enfadado y clasifique una caída total del sistema como una consulta de "Baja prioridad".
+
+Mitigación 1: Humano en el bucle (Human-in-the-loop) y umbrales de confianza. Configurar un umbral de seguridad: cualquier ticket cuyo score de confianza de la IA sea inferior al 85% se desvía automáticamente a revisión manual. Además, palabras clave críticas (ej: "seguridad", "hack", "caído") saltan la IA e imponen prioridad alta por regla dura.
+
+Riesgo 2: Deriva del modelo (Model Drift) por cambios en el producto. Si la empresa lanza un módulo de software nuevo, la IA no sabrá clasificar los nuevos tipos de errores porque no estaban en sus datos de entrenamiento.
+
+Mitigación 2: Auditoría, reentrenamiento continuo y trazabilidad. Establecer un pipeline de auditoría mensual donde se revise el 5% de los tickets automatizados y se reentrene el modelo trimestralmente con los nuevos tipos de tickets generados en producción.
+
+7) Fuente oficial
+Enlace: Documentación oficial de Google Cloud sobre soluciones de IA aplicadas a la clasificación y atención al cliente (Contact Center AI / Document AI para clasificación de texto): https://cloud.google.com/solutions/contact-center-ai-platform
