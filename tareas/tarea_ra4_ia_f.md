@@ -18,3 +18,17 @@
 - **Entrenamiento:** Un microservicio en Python (utilizando Scikit-Learn o MLflow) ejecuta el entrenamiento del modelo de clustering de manera offline una vez al día (batch processing) aprovechando las horas de menor carga del servidor.
 - **Predicción:** El modelo entrenado genera una API de inferencia que, al recibir el ID de un usuario activo, predice a qué clúster pertenece y calcula el *score* de afinidad para el top 5 de productos recomendados en menos de 50 milisegundos.
 - **Uso:** El backend consume esta predicción y añade dinámicamente un array JSON de "productos recomendados" en la respuesta de la API que carga la página principal o el carrito del usuario.
+
+## 4) Integración (DAW/DAM)
+- **Backend:** Desarrollado en Node.js (Express) o Java (Spring Boot). Este backend actúa como API Gateway. Cuando recibe una petición de la app, consulta al microservicio de IA (Python/FastAPI) de forma interna, combina las IDs de los productos recomendados con la información real de la base de datos relacional (PostgreSQL para stock y precios actualizados) y sirve la respuesta.
+- **Frontend:** Aplicación Single Page Application (SPA) en React/Vue o App Móvil (Flutter/Kotlin). Cuenta con un componente reutilizable llamado `<RecommendedProducts />` que realiza un `fetch()` a la API del backend, mapea los datos y renderiza un carrusel dinámico de productos de forma asíncrona (Lazy Loading).
+- **Flujo:** 1. El usuario navega por la web y añade un smartphone al carrito.
+  2. El frontend envía el evento al backend.
+  3. El backend notifica al servicio de minería de datos.
+  4. La IA predice que los usuarios que compran ese móvil suelen comprar un protector de pantalla específico.
+  5. El frontend renderiza visualmente el protector en la sección "Comprados juntos habitualmente" antes de que el usuario finalice el pago.
+
+## 5) Valor añadido
+- **Mejora:** Personalización absoluta de la experiencia de usuario. En lugar de mostrar productos estáticos o los más vendidos globales, la interfaz se adapta al interés del usuario en tiempo real.
+- **Sin IA:** La plataforma mostraría los mismos productos genéricos a todo el mundo, o dependería de reglas manuales y rígidas introducidas por los administradores (ej: "si compra móvil, sugerir siempre la funda X"), requiriendo un mantenimiento humano insostenible para miles de productos.
+- **Rentabilidad:** Incremento medible de entre el 15% y el 25% en el valor medio del carrito (AOV - *Average Order Value*) gracias al Cross-selling efectivo, junto con un aumento de la retención de usuarios debido a una navegación más fluida y relevante.
