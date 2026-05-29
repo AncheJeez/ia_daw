@@ -16,3 +16,44 @@
 - **Tiempo aproximado por caso:** Entre 15 y 20 minutos por ticket (desde que entra hasta que se asigna correctamente al equipo adecuado).
 - **Problemas / cuellos de botella:** - **Efecto cuello de botella:** Si entran muchos tickets a la vez (p. ej., por una caída del servicio), el agente L1 se satura y los tickets críticos tardan horas en ser detectados.
   - **Error humano:** Clasificaciones erróneas debido a la fatiga o ambigüedad en la descripción del usuario, lo que provoca rebotes del ticket entre departamentos ("ping-pong de tickets").
+## 3) DESPUÉS (con IA)
+- **¿Qué automatiza la IA?:** La IA automatiza la **extracción** de entidades clave del texto, la **clasificación** automática de la categoría del ticket y la **predicción** del nivel de urgencia o prioridad en tiempo real nada más recibir el mensaje.
+- **¿Qué queda para humanos?:** Los humanos se encargan de la **validación** de casos marcados con "baja confianza" por la IA, la resolución de **excepciones** complejas y la toma de **decisiones críticas** (como activar un protocolo de crisis si la IA detecta una anomalía masiva).
+- **Datos necesarios (tipos de datos, sin datos personales):** - Texto plano de los logs de error adjuntos.
+  - Texto de la descripción y el asunto del ticket (anonimizado).
+  - Metadatos del sistema (sistema operativo del usuario, componente del software afectado, hora de creación).
+- **Modelo/técnica (NLP, clasificación, recomendación, visión, etc.):** Procesamiento de Lenguaje Natural (NLP) mediante modelos de clasificación de texto basados en Transformers (como BERT o LLMs ajustados) para clasificación multiclase y análisis de sentimiento/urgencia.
+
+## 4) Optimización (mejora medible)
+Define 3 métricas con valores antes/después:
+- **Tiempo:** Tiempo Medio de Triaje y Asignación (MTTA). 
+  - *Antes:* 18 minutos por ticket. 
+  - *Después:* Menos de 30 segundos por ticket (reducción del 97%).
+- **Coste:** Horas operativas del equipo L1 dedicadas exclusivamente a organizar la bandeja de entrada.
+  - *Antes:* 2 agentes a tiempo completo (80 horas semanales) dedicados solo al triaje.
+  - *Después:* 1 agente dedica solo 5 horas semanales a revisar excepciones de la IA (ahorro de más del 90% en horas de gestión de triaje).
+- **Calidad:** Tasa de rebote del ticket (tickets mal asignados que vuelven a reasignarse).
+  - *Antes:* 22% de tasa de rebote por errores de clasificación humana.
+  - *Después:* Reducción a un 4% de tasa de rebote gracias a la precisión del modelo NLP entrenado.
+
+## 5) Diagrama del flujo (ASCII o Mermaid)
+```mermaid
+graph TD
+    A[Ticket de Usuario] --> B{¿Hay IA integrada?}
+    
+    subgraph Proceso ANTES
+    B -->|No| C[Agente L1 lee el ticket manual]
+    C --> D[Determina prioridad a ojo]
+    D --> E[Busca departamento idóneo]
+    E --> F[Asignación Manual a N2/N3]
+    end
+
+    subgraph Proceso DESPUÉS
+    B -->|Sí| G[Modelo NLP analiza texto]
+    G --> H{¿Confianza > 85%?}
+    H -->|Sí| I[Clasificación y Asignación Automática]
+    H -->|No| J[Bandeja de Revisión Humana - L1]
+    J --> I
+    end
+
+    I --> K[Resolución por el Técnico Especialista]
